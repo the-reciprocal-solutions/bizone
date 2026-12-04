@@ -1,0 +1,15 @@
+.switch { padding: clamp(40px, 5vw, 64px) var(--pad); background: linear-gradient(110deg, #fff8e6 0%, #fbecc4 100%); border-bottom: 1px solid #ecd9a5; }
+.switch__inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(28px, 4vw, 64px); align-items: center; }
+.switch__copy h2 { margin-top: 16px; font-size: clamp(28px, 3.2vw, 40px); }
+.switch__copy p { margin-top: 14px; color: #4d5569; font-size: 17px; max-width: 54ch; }
+.switch__steps { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.switch__steps li { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid #efdcab; box-shadow: 0 10px 24px -20px rgba(138, 98, 18, 0.6); }
+.switch__steps b { display: block; font-size: 17px; }
+.switch__steps span:not(.switch__icon) { color: var(--mute); font-size: 15px; }
+.switch__icon { position: relative; width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--navy); color: var(--gold-2); }
+.switch__icon i { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--navy); font: 800 12px var(--sans); font-style: normal; border: 2px solid #fff; }
+.switch__cta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding-top: 6px; }
+.switch__cta span { color: #6b5420; font-weight: 600; }
+
+@media (max-width: 900px) { .switch__inner { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .switch__cta .btn { width: 100%; } }

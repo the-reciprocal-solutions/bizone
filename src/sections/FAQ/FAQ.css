@@ -1,0 +1,9 @@
+.faq__list { max-width: 860px; margin: 0 auto; display: grid; gap: 10px; }
+.faq details { border-radius: 16px; background: #fff; border: 1px solid var(--line); transition: border-color 0.2s, box-shadow 0.2s; }
+.faq details[open] { border-color: #e3cf9c; box-shadow: var(--shadow); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; font-weight: 700; font-size: 17px; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq__icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ivory); color: var(--gold-ink); transition: transform 0.25s, background 0.2s; }
+.faq details[open] .faq__icon { transform: rotate(45deg); background: var(--gold-3); }
+.faq details p { padding: 0 20px 20px; color: var(--mute); max-width: 72ch; }
+@media (max-width: 600px) { .faq summary { font-size: 16px; padding: 16px; } .faq details p { padding: 0 16px 16px; } }

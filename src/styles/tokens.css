@@ -1,0 +1,49 @@
+/* ==========================================================================
+   BizOne design tokens: "grand" royal navy + gold theme for Indian SMEs.
+   Fonts: Fraunces (display serif) + Plus Jakarta Sans (text/UI) + Archivo (wordmark only)
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* brand */
+  --navy: #0b1435;
+  --navy-2: #121f4c;
+  --royal: #1b2c6b;
+  --gold: #e2ac3f;
+  --gold-2: #f5b841;
+  --gold-3: #fce3a6;
+  --gold-ink: #8a6212;
+  --blue: #2f6bff;
+  --blue-2: #3d8bff;
+  --sky: #5fc8f5;
+
+  /* neutrals (warm) */
+  --ink: #0e1630;
+  --mute: #5a6278;
+  --line: #e7e0d1;
+  --ivory: #fbf8f1;
+  --cream: #f5eedd;
+  --paper: #ffffff;
+
+  /* status */
+  --green: #15a05a;
+  --wa: #25d366;
+  --red: #d9434a;
+
+  /* type */
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --brand: "Archivo", "Plus Jakarta Sans", sans-serif;
+
+  /* shape */
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 24px;
+  --shadow: 0 1px 2px rgba(14, 22, 48, 0.06), 0 14px 34px -14px rgba(14, 22, 48, 0.2);
+  --shadow-lg: 0 40px 80px -30px rgba(5, 10, 30, 0.55);
+
+  /* layout */
+  --max: 1200px;
+  --pad: max(5vw, 18px);
+  --header-h: 76px;
+}

@@ -1,0 +1,54 @@
+/* Enquiry form + pop-up */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.enquiry-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 16px; }
+.field { display: grid; gap: 7px; align-content: start; }
+.field--full { grid-column: 1 / -1; }
+.field label { font-weight: 700; font-size: 14.5px; color: var(--ink); }
+.field label i { color: var(--red); font-style: normal; }
+.field__opt { font-weight: 500; color: var(--mute); font-size: 13px; }
+.field input, .field select, .field textarea, .phone-input select {
+  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #ddd5c3; background: #fff; color: var(--ink);
+  font: 500 16px/1.4 var(--sans); transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field textarea { resize: vertical; min-height: 88px; }
+.field input:focus, .field select:focus, .field textarea:focus, .phone-input select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(226, 172, 63, 0.2); }
+.phone-input { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+.has-error input, .has-error select, .has-error textarea { border-color: var(--red); }
+.field__error { color: var(--red); font-size: 13.5px; font-weight: 600; }
+.field__hint { color: var(--mute); font-size: 13px; }
+
+.consent { margin-top: 18px; }
+.consent label { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; color: var(--mute); cursor: pointer; }
+.consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--navy); }
+.consent .field__error { display: block; margin: 6px 0 0 32px; }
+
+.enquiry-form__submit { width: 100%; margin-top: 20px; }
+.enquiry-form__submit:disabled { opacity: 0.7; cursor: wait; }
+.enquiry-form__note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; font-size: 13.5px; color: var(--mute); }
+.form-failed { margin-top: 14px; color: var(--red); font-weight: 600; }
+
+.form-done { text-align: center; display: grid; justify-items: center; gap: 10px; padding: 28px 8px; animation: pop 0.4s ease-out both; }
+.form-done__tick { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #e6f6ee; color: var(--green); }
+.form-done h3 { font-size: 28px; }
+
+/* pop-up */
+.modal-scrim { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(6, 10, 28, 0.62); backdrop-filter: blur(5px); animation: fadeUp 0.2s ease-out both; }
+.modal { width: min(660px, 100%); max-height: calc(100dvh - 32px); overflow: auto; border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-lg); animation: pop 0.3s ease-out both; }
+.modal__head { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 26px 28px 22px; background: radial-gradient(600px 200px at 100% 0%, rgba(245, 184, 65, 0.22), transparent 60%), var(--navy); color: #fff; }
+.modal__head .eyebrow { color: var(--gold-2); margin-bottom: 10px; }
+.modal__head h3 { font-size: clamp(24px, 3vw, 30px); }
+.modal__head p { margin-top: 8px; color: #c3cce6; font-size: 15.5px; max-width: 46ch; }
+.modal__close { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.modal__body { padding: 24px 28px 26px; }
+.modal__alt { margin-top: 14px; text-align: center; font-size: 14.5px; color: var(--mute); }
+.modal__alt a { font-weight: 700; color: var(--navy); }
+
+@media (max-width: 600px) {
+  .enquiry-form__grid { grid-template-columns: minmax(0, 1fr); }
+  .modal-scrim { padding: 0; align-items: end; }
+  .modal { width: 100%; max-height: 94dvh; border-radius: 22px 22px 0 0; }
+  .modal__head { padding: 22px 18px 18px; }
+  .modal__body { padding: 20px 18px 24px; }
+}
+.form-preview { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #fff6e0; border: 1px solid #f0d28a; color: #6b5420; font-size: 14.5px; font-weight: 600; }

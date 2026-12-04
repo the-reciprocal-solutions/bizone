@@ -1,0 +1,8 @@
+.problems__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.problem { padding: 26px 22px; border-radius: var(--r-lg); border: 1px solid var(--line); background: linear-gradient(180deg, #fff, var(--ivory)); }
+.problem__icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fdecea; color: var(--red); margin-bottom: 18px; }
+.problem h3 { font-size: 20px; margin-bottom: 8px; }
+.problem p { color: var(--mute); font-size: 15.5px; }
+
+@media (max-width: 1000px) { .problems__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .problems__grid { grid-template-columns: minmax(0, 1fr); } .problem { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; padding: 18px; } .problem__icon { grid-row: span 2; margin: 0; } }

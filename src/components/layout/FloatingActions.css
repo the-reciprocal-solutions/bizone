@@ -1,0 +1,14 @@
+.fab-call { position: fixed; right: 22px; bottom: 22px; z-index: 45; min-height: 54px; border-radius: 999px; padding: 0 24px; animation: fadeUp 0.5s ease-out both; }
+.fab-wa { position: fixed; left: 22px; bottom: 22px; z-index: 45; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: #fff; box-shadow: 0 14px 28px -12px rgba(37, 211, 102, 0.8); transition: transform 0.15s; }
+.fab-wa:hover { transform: scale(1.06); }
+
+.mobile-bar { display: none; }
+
+@media (max-width: 760px) {
+  .fab-call, .fab-wa { display: none; }
+  body { padding-bottom: 78px; }
+  .mobile-bar { display: flex; gap: 8px; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(10px); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -18px rgba(14, 22, 48, 0.35); }
+  .mobile-bar__icon { display: grid; justify-items: center; gap: 2px; width: 62px; padding: 4px 0; color: var(--navy); text-decoration: none; font-size: 11.5px; font-weight: 700; }
+  .mobile-bar__icon--wa { color: #128c4a; }
+  .mobile-bar__cta { flex: 1; min-height: 52px; }
+}
