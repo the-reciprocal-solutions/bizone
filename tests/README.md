@@ -5,6 +5,7 @@
 How to run it:
 
 1. `npm run build`
-2. Copy `tests/site-check.html` into `dist/`
-3. `npm run preview`, then open http://localhost:4173/site-check.html and wait for "TOTAL: … passed, … failed".
-4. Delete `dist/site-check.html` before deploying.
+2. `npm run preview`
+3. Open http://localhost:4173/site-check.html and wait for "TOTAL: … passed, 0 failed".
+
+The preview server serves this file directly from `tests/` (see `siteCheckPlugin` in `vite.plugins.js`); it is never copied into `dist/`, so it is never deployed.

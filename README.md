@@ -21,16 +21,16 @@ More screenshots are in [`docs/screenshots/`](docs/screenshots).
 | Folder / file | What it is |
 |---|---|
 | `src/` | The website source code (React) |
-| `public/` | Files copied as-is into the website (favicon) |
+| `public/` | Files copied as-is into the website: favicon, share image (`og-image.png`), phone icon, `robots.txt`, `sitemap.xml` |
 | `index.html` | Page title, Google search / WhatsApp link-preview text, fonts |
+| `vite.plugins.js` | Build helpers: puts Google structured data and the current prices into `index.html`; serves the site check during preview |
+| `tests/` | `site-check.html`: an automated browser check of the whole site |
 | `google-apps-script/` | The Google Sheet script (`Code.gs`) that saves enquiries and sends alert emails, plus `SETUP.md` |
 | `assets/brand/` | BizOne logo files (PNG + SVG) and brand colours |
 | `docs/requirements/` | The original landing-page brief (.docx / .md) and what has changed since |
 | `docs/screenshots/` | Current screenshots of the site (desktop and mobile) |
 | `.env.example` | The live Google Sheet link; copy it to `.env` before building |
 | `package.json` | Project tools and the `dev` / `build` / `preview` commands |
-
-**Ready-to-upload website:** each release on GitHub has a ZIP of the built site (`bizone-website.zip`). See **Releases** on the right of the repo page.
 
 ---
 
@@ -44,30 +44,53 @@ cp .env.example .env # first time only (on Windows: copy .env.example .env)
 npm run dev          # work on the site: http://localhost:5173
 npm run build        # make the final website files in dist/
 npm run preview      # check the final build: http://localhost:4173
+                     # and run the automated check: http://localhost:4173/site-check.html
 ```
 
 ---
 
-## Going live on thebizone.com
+## Deploying (Vercel)
 
-### Option A: no coding (upload the ready website)
+The live site **www.thebizone.com** is deployed by **Vercel** from the `main` branch of this repository.
+`thebizone.com` redirects to `www.thebizone.com`.
 
-1. On this GitHub page, open **Releases** (right-hand side) → the latest release → download **`bizone-website.zip`**.
-2. Unzip it. You will see `index.html`, `favicon.svg` and an `assets` folder.
-3. Upload **these files** (not the folder around them) to the main folder of the thebizone.com hosting.
-   On cPanel / Hostinger this folder is usually `public_html`.
-4. Open thebizone.com and submit a test enquiry. Check that a row appears in the Google Sheet and that the alert email arrives.
+**Vercel project settings** (already set; check them only if something breaks):
 
-### Option B: build it yourself (developers)
+| Setting | Value |
+|---|---|
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Node.js version | 18 or newer |
+| Environment variable | `VITE_ENQUIRY_ENDPOINT` = the URL in `.env.example` (Production **and** Preview) |
 
-1. Run `npm install`, copy `.env.example` to `.env`, then run `npm run build`.
-2. Upload **everything inside the `dist/` folder** to the web hosting for thebizone.com.
-   Any static host works, for example cPanel / Hostinger file manager, Netlify, Vercel or Cloudflare Pages.
-   - **Netlify / Vercel / Cloudflare Pages** settings: build command `npm run build`, output folder `dist`,
-     and the environment variable `VITE_ENQUIRY_ENDPOINT` (see below).
-3. Open thebizone.com and submit a test enquiry. Check that a row appears in the Google Sheet and that the alert email arrives.
+**How a change goes live:**
 
-The site uses relative paths (`base: "./"` in `vite.config.js`), so it works from the domain root or from a sub-folder.
+1. Make the change on a new branch and open a pull request into `main`.
+2. Vercel builds a **preview** link for the pull request automatically (shown on the pull request).
+3. Before merging, run the site check (below) and look at the preview.
+4. Merge the pull request. Vercel deploys `main` to www.thebizone.com within a minute or two.
+5. Open www.thebizone.com and check the change. To undo a bad deploy, open the Vercel project → **Deployments**, pick the previous one and choose **Promote to Production** (or revert the pull request on GitHub).
+
+**Site check before every merge:**
+
+```bash
+npm run build
+npm run preview
+```
+
+Open http://localhost:4173/site-check.html and wait for **TOTAL: … passed, 0 failed** (about a minute).
+It checks SEO tags, every section and link, all prices and the cost slider, every pop-up button, form validation and sending, the auto pop-up, the legal pages, and five screen sizes.
+Form sending is faked during the check, so **no real enquiry reaches the Google Sheet**. The check file is never deployed.
+If you change wording or prices on purpose, update the expected values in `tests/site-check.html`.
+
+**If the enquiry form stops saving to the sheet:** check that `VITE_ENQUIRY_ENDPOINT` is set in Vercel (Settings → Environment Variables), then redeploy.
+Without it, the form still shows "Thank you" but nothing is saved.
+
+### Other hosting (only if you move away from Vercel)
+
+Run `npm install`, copy `.env.example` to `.env`, run `npm run build`, and upload **everything inside `dist/`** to the hosting (for example `public_html` on cPanel / Hostinger).
+The site uses relative paths (`base: "./"` in `vite.config.js`), so it works from the domain root or a sub-folder.
 
 ---
 
@@ -107,11 +130,13 @@ Spam protection: a hidden "honeypot" field silently drops bot submissions.
 | Problems, WhatsApp alerts, AI features | `src/data/features.js` |
 | Migration, onboarding & training, Tally section | `src/data/migration.js` |
 | Why BizOne, audience, getting-started steps | `src/data/why.js` |
+| **Prices** (all plans, AMC) | `src/data/pricing.js` — the **only** place prices are set; the Pricing section, slider, FAQ answer, Google data and page description all update from it |
 | FAQs | `src/data/faq.js` |
 | Form dropdown options | `src/data/form.js` |
-| Terms & Privacy page headings | `src/data/legal.js` |
+| Terms & Conditions and Privacy Policy text | `src/data/legal.js` |
 | Colours, fonts, corner radius, shadows | `src/styles/tokens.css` |
 | Page title and Google/WhatsApp link preview text | `index.html` |
+| Website address used for Google (`https://www.thebizone.com/`) | `index.html`, `vite.plugins.js`, `public/robots.txt`, `public/sitemap.xml` |
 
 All wording lives in `src/data/`. Sections only display it, so text changes never touch the layout code.
 
@@ -134,18 +159,19 @@ All wording lives in `src/data/`. Sections only display it, so text changes neve
 7. **BizOne AI**: an interactive question-and-answer demo, plus 6 features
 8. **Migration, onboarding & full staff training**
 9. **Why BizOne + who it's for**
-10. **Getting started**: 3 steps
-11. **Tally to BizOne**: comparison, what we move, and a "Book my Tally switch call" button
-12. **Book a free call**: the enquiry form and contact details
-13. **FAQ**
-14. **Closing call to action**
-15. **Footer**: links, Reciprocal Ventures Private Ltd., Tally trademark note
+10. **Pricing**: Monthly, Half-yearly, Yearly and Lifetime plans (per user, GST included), savings, a 1–10 year cost slider, and a "Choose plan" button that opens the pop-up with the plan filled in
+11. **Getting started**: 3 steps
+12. **Tally to BizOne**: comparison, what we move, and a "Book my Tally switch call" button
+13. **Book a free call**: the enquiry form and contact details
+14. **FAQ**
+15. **Closing call to action**
+16. **Footer**: links, Reciprocal Ventures Private Ltd., Tally trademark note
 
-The **enquiry pop-up** opens from any "Book a free call", "Plan my switch" or Tally button.
+The **enquiry pop-up** opens from any "Book a free call", "Plan my switch", Tally or "Choose plan" button.
 It also opens by itself once per visit: when the visitor has scrolled about halfway, or after 35 seconds.
 On mobile, a fixed bottom bar offers **Call · WhatsApp · Book a free call**.
 
-`#terms` and `#privacy-policy` show the legal pages. They have section headings only; **the final legal text must come from your legal adviser.**
+`#terms` and `#privacy-policy` show the full Terms & Conditions and Privacy Policy (19 sections each). **Have them reviewed by your legal adviser.**
 
 ---
 
@@ -155,9 +181,11 @@ On mobile, a fixed bottom bar offers **Call · WhatsApp · Book a free call**.
 bizone-landing/
 ├─ index.html                  SEO meta + fonts (Fraunces, Plus Jakarta Sans, Archivo)
 ├─ vite.config.js
+├─ vite.plugins.js             structured data + prices into index.html; site check in preview
 ├─ package.json
 ├─ .env.example                Google Sheet web-app URL (copy to .env)
-├─ public/favicon.svg          BizOne "Growth 1" mark
+├─ public/                     favicon, og-image.png (share image), apple-touch-icon.png, robots.txt, sitemap.xml
+├─ tests/site-check.html       automated browser check of the whole site
 ├─ assets/brand/               logo files (PNG, SVG) + brand colours
 ├─ docs/
 │  ├─ requirements/            original brief (.docx/.md) + what changed since
@@ -184,17 +212,16 @@ bizone-landing/
 
 ## Updating the site later
 
-1. Edit the file (see **Editing the site** above). You can edit directly on GitHub: open the file and click the ✏️ pencil.
-2. Rebuild: run `npm run build` and upload the new `dist/` contents.
-   If the site is connected to Netlify, Vercel or Cloudflare Pages, it rebuilds by itself when you save on GitHub.
-3. After `npm run dev`, check the change on http://localhost:5173.
+1. Edit the file (see **Editing the site** above) on a new branch.
+2. Run `npm run dev` and check the change on http://localhost:5173.
+3. Open a pull request, run the site check, then merge. Vercel deploys it (see **Deploying**).
 
-## Before launch: checklist
+## Checklist
 
+- [ ] Have a legal adviser review the Terms & Conditions and Privacy Policy (`src/data/legal.js`).
 - [ ] Confirm that the AI and WhatsApp features described on the page match the current product (`src/data/features.js`).
-- [ ] Add the final Terms & Conditions and Privacy Policy text.
-- [ ] Submit one test enquiry on the live site, then check the sheet row and the alert email.
-- [ ] Delete test rows from the Google Sheet.
+- [ ] Google Search Console: add `https://www.thebizone.com/` (URL prefix) and submit `sitemap.xml`.
+- [ ] After any change to the form or the Google script, submit one test enquiry on the live site, check the sheet row and alert email, then delete the test row.
 
 ---
 

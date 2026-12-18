@@ -1,10 +1,8 @@
 import { useState } from "react";
 import Icon from "../../components/ui/Icon.jsx";
 import SectionHead from "../../components/ui/SectionHead.jsx";
-import { AMC, FREE, PLANS, totals } from "../../data/pricing.js";
+import { AMC, FREE, LIFETIME_YEARS, PLANS, PRICES, inr, totals } from "../../data/pricing.js";
 import "./Pricing.css";
-
-const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 export default function Pricing({ onChoose }) {
   const [years, setYears] = useState(5);
@@ -25,7 +23,7 @@ export default function Pricing({ onChoose }) {
 
         <div className="plans">
           {PLANS.map((p, i) => {
-            const save = p.save;
+            const { save } = p;
             return (
               <article key={p.key} className={"plan" + (p.hot ? " plan--hot" : "")} data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
                 {p.tag && <span className={"plan__tag" + (p.hot ? "" : " plan__tag--navy")}>{p.tag}</span>}
@@ -64,7 +62,7 @@ export default function Pricing({ onChoose }) {
             Best for {years} {years > 1 ? "years" : "year"}: <strong>{winner[0]}</strong>
             {rows[0][1] - best > 0 && <> · you save {inr(rows[0][1] - best)} compared to paying monthly</>}
           </p>
-          <p className="calc__fine">Per user, including GST. Lifetime: ₹42,480 one-time covers the first 3 years, then AMC of {inr(AMC)}/year.</p>
+          <p className="calc__fine">Per user, including GST. Lifetime: {inr(PRICES.lifetime)} one-time covers the first {LIFETIME_YEARS} years, then AMC of {inr(AMC)}/year.</p>
         </div>
 
         <div className="free" data-reveal>
