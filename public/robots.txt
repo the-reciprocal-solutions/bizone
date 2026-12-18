@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://thebizone.com/sitemap.xml
+Sitemap: https://www.thebizone.com/sitemap.xml

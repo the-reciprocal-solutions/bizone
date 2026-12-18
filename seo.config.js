@@ -4,7 +4,7 @@ import { FAQS } from "./src/data/faq.js";
 import { PLANS } from "./src/data/pricing.js";
 import { COMPANY, CONTACT } from "./src/data/site.js";
 
-const SITE = "https://thebizone.com/";
+const SITE = "https://www.thebizone.com/";
 
 export function structuredData() {
   const org = {
