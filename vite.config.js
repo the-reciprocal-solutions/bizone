@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { seoPlugin } from "./seo.config.js";
+import { seoPlugin, siteCheckPlugin } from "./vite.plugins.js";
 
 export default defineConfig({
   base: "./",
-  plugins: [react(), seoPlugin()],
+  plugins: [react(), seoPlugin(), siteCheckPlugin()],
 });

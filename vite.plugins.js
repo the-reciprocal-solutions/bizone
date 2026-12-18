@@ -1,7 +1,10 @@
-// Builds the Google structured data (JSON-LD) from the site's own data files,
-// so prices, FAQ answers and contact details in search results always match the page.
+// Build plugins for the BizOne site (used by vite.config.js):
+// - seoPlugin: puts Google structured data (JSON-LD) and the current prices into index.html,
+//   generated from src/data, so search results always match the page.
+// - siteCheckPlugin: serves the automated site check during `npm run preview`.
+import { readFileSync } from "node:fs";
 import { FAQS } from "./src/data/faq.js";
-import { PLANS } from "./src/data/pricing.js";
+import { PLANS, PRICES, PRICE_SUMMARY, inr } from "./src/data/pricing.js";
 import { COMPANY, CONTACT } from "./src/data/site.js";
 
 const SITE = "https://www.thebizone.com/";
@@ -46,13 +49,30 @@ export function structuredData() {
   return { "@context": "https://schema.org", "@graph": [org, website, app, faq] };
 }
 
-// Vite plugin: puts the JSON-LD into index.html at build time.
+// Vite plugin: fills index.html with the structured data and the current prices.
 export function seoPlugin() {
   return {
     name: "bizone-seo",
     transformIndexHtml(html) {
       const json = JSON.stringify(structuredData()).replace(/</g, "\\u003c");
-      return html.replace("<!-- structured-data -->", `<script type="application/ld+json">${json}</script>`);
+      return html
+        .replace("<!-- structured-data -->", `<script type="application/ld+json">${json}</script>`)
+        .replaceAll("%BIZONE_PRICE_FROM%", inr(PRICES.monthly))
+        .replaceAll("%BIZONE_PRICE_SUMMARY%", PRICE_SUMMARY);
+    },
+  };
+}
+
+// Vite plugin: `npm run preview` also serves the automated site check at /site-check.html.
+// The test file stays in tests/ and is never copied into dist/, so it is never deployed.
+export function siteCheckPlugin() {
+  return {
+    name: "bizone-site-check",
+    configurePreviewServer(server) {
+      server.middlewares.use("/site-check.html", (req, res) => {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.end(readFileSync(new URL("./tests/site-check.html", import.meta.url)));
+      });
     },
   };
 }
