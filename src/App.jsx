@@ -11,6 +11,7 @@ import WhatsAppAlerts from "./sections/WhatsAppAlerts/WhatsAppAlerts.jsx";
 import AIFeatures from "./sections/AIFeatures/AIFeatures.jsx";
 import Migration from "./sections/Migration/Migration.jsx";
 import WhyBizOne from "./sections/WhyBizOne/WhyBizOne.jsx";
+import Pricing from "./sections/Pricing/Pricing.jsx";
 import GettingStarted from "./sections/GettingStarted/GettingStarted.jsx";
 import TallySwitch from "./sections/TallySwitch/TallySwitch.jsx";
 import BookCall from "./sections/BookCall/BookCall.jsx";
@@ -50,6 +51,7 @@ export default function App() {
           <AIFeatures />
           <Migration onPlanSwitch={planSwitch} />
           <WhyBizOne />
+          <Pricing onChoose={(plan) => openEnquiry("plan_" + plan)} />
           <GettingStarted />
           <TallySwitch onTallyCall={tallyCall} />
           <BookCall />
