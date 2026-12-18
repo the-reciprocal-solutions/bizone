@@ -24,6 +24,7 @@ export const NAV_LINKS = [
   { href: "#modules", label: "Modules" },
   { href: "#whatsapp", label: "WhatsApp & AI" },
   { href: "#migration", label: "Migration" },
+  { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -60,3 +61,13 @@ export const ENQUIRY_PRESETS = {
     formName: "Popup: Tally switch",
   },
 };
+
+// One pop-up preset per pricing plan ("plan_monthly", "plan_yearly", ...).
+for (const [key, name] of [["monthly", "Monthly"], ["halfyearly", "Half-yearly"], ["yearly", "Yearly"], ["lifetime", "Lifetime"]]) {
+  ENQUIRY_PRESETS["plan_" + key] = {
+    title: `Get the ${name} plan`,
+    intro: "Leave your number. Our team will call you, answer your questions and get you started.",
+    message: `I'm interested in the BizOne ${name} plan.`,
+    formName: `Popup: ${name} plan`,
+  };
+}

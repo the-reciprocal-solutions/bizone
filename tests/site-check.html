@@ -1,0 +1,196 @@
+<!doctype html><meta charset="utf-8"><title>QA</title><body><pre id="out"></pre><script>
+// BizOne website automated test. Form sends are intercepted: no real enquiry is sent.
+const R = []; let pass = 0, fail = 0;
+const ok = (name, cond, info = "") => { cond ? pass++ : fail++; R.push((cond ? "PASS " : "FAIL ") + name + (info ? "  [" + info + "]" : "")); document.getElementById("out").textContent = `PARTIAL: ${pass} passed, ${fail} failed\n` + R.join("\n"); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let f, W, D, errs = [];
+async function load(hash = "", width = 1300, keepPopupOff = true) {
+  if (f) f.remove();
+  f = document.createElement("iframe"); f.style.cssText = `width:${width}px;height:900px;border:0`; document.body.prepend(f);
+  if (keepPopupOff) sessionStorage.setItem("bizone-enquiry-popup-shown", "1"); else sessionStorage.clear();
+  f.src = "/index.html" + hash; await wait(150);
+  errs = []; try { f.contentWindow.addEventListener("error", (e) => errs.push(String(e.message))); } catch (e) {}
+  await wait(2400);
+  W = f.contentWindow; D = f.contentDocument;
+  D.querySelectorAll("[data-reveal]").forEach((e) => e.classList.add("is-in"));
+}
+const setVal = (el, v) => {
+  const proto = el.tagName === "TEXTAREA" ? W.HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? W.HTMLSelectElement.prototype : W.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
+  el.dispatchEvent(new W.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+};
+const scrollTo = async (frac) => { W.scrollTo({ top: D.documentElement.scrollHeight * frac, behavior: "instant" }); W.dispatchEvent(new W.Event("scroll")); await wait(500); };
+const modal = () => D.querySelector("[role=dialog]");
+const closeModal = async () => { const c = modal() && modal().querySelector("button[aria-label*=lose]"); if (c) c.click(); await wait(350); };
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+
+(async () => {
+  // 1. SEO
+  const raw = await (await fetch("/index.html")).text();
+  const doc = new DOMParser().parseFromString(raw, "text/html");
+  const meta = (sel) => doc.querySelector(sel)?.getAttribute("content") || "";
+  const title = doc.title, desc = meta('meta[name=description]');
+  ok("SEO: title 30–60 characters", title.length >= 30 && title.length <= 60, title.length + ": " + title);
+  ok("SEO: description 120–160 characters", desc.length >= 120 && desc.length <= 160, desc.length + "");
+  ok("SEO: canonical https://thebizone.com/", doc.querySelector("link[rel=canonical]")?.href === "https://thebizone.com/");
+  ok("SEO: robots meta allows indexing", meta("meta[name=robots]").startsWith("index, follow"));
+  ok("SEO: lang en-IN", doc.documentElement.lang === "en-IN");
+  for (const p of ["og:title", "og:description", "og:url", "og:image", "og:site_name", "og:locale"]) ok("SEO: " + p, !!meta(`meta[property="${p}"]`), meta(`meta[property="${p}"]`).slice(0, 60));
+  ok("SEO: Twitter large image card", meta("meta[name='twitter:card']") === "summary_large_image" && !!meta("meta[name='twitter:image']"));
+  ok("SEO: noscript fallback text for crawlers", /BizOne/.test(doc.querySelector("noscript")?.textContent || ""));
+  const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
+  const types = ld["@graph"].map((n) => n["@type"]);
+  ok("SEO: structured data Organization, WebSite, SoftwareApplication, FAQPage", ["Organization", "WebSite", "SoftwareApplication", "FAQPage"].every((t) => types.includes(t)), types.join(","));
+  const offers = ld["@graph"].find((n) => n["@type"] === "SoftwareApplication").offers.map((o) => o.price).join(",");
+  ok("SEO: structured-data prices match the page", offers === "1770,9200,14160,42480", offers);
+  ok("SEO: structured-data company is Reciprocal Ventures Private Ltd.", ld["@graph"][0].name === "Reciprocal Ventures Private Ltd.");
+  for (const [path, check] of [["/robots.txt", (t) => t.includes("Sitemap: https://thebizone.com/sitemap.xml")], ["/sitemap.xml", (t) => t.includes("<loc>https://thebizone.com/</loc>")]]) {
+    const r = await fetch(path); const t = await r.text(); ok("SEO: " + path + " is served and correct", r.ok && check(t));
+  }
+  for (const [path, w, h] of [["/og-image.png", 1200, 630], ["/apple-touch-icon.png", 180, 180], ["/favicon.svg", 0, 0]]) {
+    const r = await fetch(path); const b = await r.blob();
+    let dim = "";
+    if (w) { const im = new Image(); await Promise.race([new Promise((r) => { im.onload = im.onerror = r; im.src = path; }), wait(3000)]); dim = im.naturalWidth + "x" + im.naturalHeight; }
+    ok("SEO: " + path + " is served" + (w ? ` at ${w}x${h}` : ""), r.ok && (!w || dim === w + "x" + h) && b.size < 300000, (dim || "") + " " + Math.round(b.size / 1024) + " KB");
+  }
+
+  // 2. Home page
+  await load("");
+  ok("Home page renders", D.querySelectorAll("section").length >= 10, D.querySelectorAll("section").length + " sections");
+  ok("No script errors on load", errs.length === 0, errs.join(" | "));
+  ok("Exactly one main heading (h1) on the home page", D.querySelectorAll("h1").length === 1);
+  for (const id of ["top", "modules", "whatsapp", "ai", "migration", "why", "pricing", "tally", "contact", "faq"]) ok("Section #" + id + " exists", !!D.getElementById(id));
+  const imgs = [...D.images]; ok("No broken images", imgs.every((i) => i.complete && i.naturalWidth > 0), imgs.length + " images");
+
+  // 3. Links
+  const hashLinks = [...new Set([...D.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")))];
+  const bad = hashLinks.filter((h) => h !== "#" && !["#terms", "#privacy-policy"].includes(h) && !D.getElementById(h.slice(1)));
+  ok("Every in-page link points to a real section", bad.length === 0, bad.join(",") || hashLinks.join(" "));
+  const nav = [...D.querySelectorAll(".site-nav a")].map((a) => a.textContent.trim());
+  ok("Menu: Modules, WhatsApp & AI, Migration, Pricing, FAQ", ["Modules", "WhatsApp & AI", "Migration", "Pricing", "FAQ"].every((x) => nav.includes(x)), nav.join(" / "));
+  const wa = [...D.querySelectorAll('a[href*="wa.me"]')].map((a) => a.href);
+  ok("WhatsApp links use +91 82203 81302", wa.length > 0 && wa.every((h) => h.includes("918220381302")), wa.length + " links");
+  const tel = [...D.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute("href"));
+  ok("Call links use +91 97915 97993", tel.length > 0 && tel.every((h) => h === "tel:+919791597993"), tel.length + " links");
+  const mail = [...D.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute("href"));
+  ok("Email links use info@thereciprocalsolutions.com", mail.length > 0 && mail.every((h) => h === "mailto:info@thereciprocalsolutions.com"), mail.length + " links");
+  const ext = [...D.querySelectorAll("a[target=_blank]")]; ok("External links open safely (rel=noopener)", ext.every((a) => /noopener/.test(a.rel)), ext.length + " links");
+
+  // 4. Pricing cards
+  const cards = [...D.querySelectorAll("#pricing .plan")];
+  const exp = [["Monthly", "₹1,770", "", ""], ["Half-yearly", "₹9,200", "₹10,620", "You save ₹1,420 (13% off)"], ["Yearly", "₹14,160", "₹21,240", "You save ₹7,080 (33% off)"], ["Lifetime", "₹42,480", "₹63,720", "You save ₹21,240 (33% off)"]];
+  ok("4 plan cards", cards.length === 4);
+  cards.forEach((c, i) => {
+    const [n, price, was, save] = exp[i];
+    ok(`${n}: price ${price}`, c.querySelector("h3").textContent === n && c.querySelector(".plan__price").textContent.startsWith(price), c.querySelector(".plan__price").textContent);
+    if (was) ok(`${n}: struck-out ${was}, "${save}"`, c.querySelector(".plan__was s")?.textContent === was && c.querySelector(".plan__save").textContent === save);
+  });
+  ok("Yearly 'Most popular', Lifetime 'Best long-term value'", cards[2].textContent.includes("Most popular") && cards[3].textContent.includes("Best long-term value"));
+  ok("Lifetime shows AMC ₹4,250", cards[3].textContent.includes("₹4,250"));
+  ok("Per-month figures ₹1,533 and ₹1,180", cards[1].textContent.includes("₹1,533 a month") && cards[2].textContent.includes("₹1,180 a month"));
+
+  // 5. Slider 1–10
+  const range = D.querySelector("#pricing input[type=range]"); let sOk = true, sInfo = [];
+  for (let y = 1; y <= 10; y++) {
+    setVal(range, String(y)); await wait(60);
+    const want = [["Monthly", 1770 * 12 * y], ["Half-yearly", 9200 * 2 * y], ["Yearly", 14160 * y], ["Lifetime", 42480 + Math.max(0, y - 3) * 4250]];
+    const got = [...D.querySelectorAll(".calc__row")].map((r) => [r.querySelector("b").textContent, r.querySelector("span").textContent]);
+    const best = Math.min(...want.map((w) => w[1])); const v = D.querySelector(".calc__verdict").textContent;
+    const good = want.every((w, i) => got[i][0] === w[0] && got[i][1] === inr(w[1])) && v.includes(`${y} ${y > 1 ? "years" : "year"}: ${want.find((w) => w[1] === best)[0]}`) && v.includes(inr(want[0][1] - best));
+    if (!good) { sOk = false; sInfo.push(y + ": " + v); }
+  }
+  ok("Cost slider correct for 1 to 10 years", sOk, sInfo.join(" ; "));
+
+  // 6. Every pop-up button
+  const expectTitle = { "Choose Monthly": "Get the Monthly plan", "Choose Half-yearly": "Get the Half-yearly plan", "Choose Yearly": "Get the Yearly plan", "Choose Lifetime": "Get the Lifetime plan", "Book a free call": "Book a free call", "Plan my switch": "Plan my switch to BizOne", "Book my Tally switch call": "Switch from Tally to BizOne" };
+  const btns = [...D.querySelectorAll("main button, header button.site-header__cta")].filter((b) => !b.closest("form") && b.offsetParent !== null && !/menu/i.test(b.getAttribute("aria-label") || "") && !/\?$/.test(b.textContent.trim()));
+  let opened = 0;
+  for (const b of btns) {
+    const label = b.textContent.trim().replace(/\s+/g, " ");
+    b.click(); await wait(350); const m = modal();
+    if (!m) continue; opened++;
+    const t = m.querySelector("h2, h3")?.textContent || "";
+    if (expectTitle[label]) ok(`"${label}" opens "${expectTitle[label]}"`, t === expectTitle[label], t);
+    if (label.startsWith("Choose ")) ok(`"${label}" pre-fills the plan in the message`, (m.querySelector("textarea")?.value || "").includes(label.slice(7) + " plan"));
+    await closeModal(); ok(`"${label.slice(0, 40)}" pop-up closes`, !modal());
+  }
+  ok("All call-to-action buttons open the pop-up", opened >= 10, opened + " buttons");
+
+  // 7. Form validation, send, failure
+  const form = D.querySelector("#contact form"); const g = (id) => form.querySelector("#inline-" + id);
+  const shown = () => [...form.querySelectorAll(".field__error")].map((e) => e.textContent);
+  const submit = async () => { form.querySelector("button[type=submit]").click(); await wait(400); };
+  let sent = [], mode = "ok";
+  W.fetch = async (url, opts) => { sent.push({ url, body: JSON.parse(opts.body) }); return mode === "ok" ? new W.Response('{"ok":true}', { status: 200 }) : new W.Response("err", { status: 500 }); };
+  await submit();
+  ok("Empty form shows 4 errors and sends nothing", shown().length === 4 && sent.length === 0, shown().join(" | "));
+  for (const [vals, msg] of [[{ name: "A" }, "Please enter your name."], [{ name: "Ravi Kumar", phone: "12345" }, "Enter a valid 10-digit mobile number."], [{ phone: "5876543210" }, "Enter a valid 10-digit mobile number."], [{ phone: "98765 43210", company: "X" }, "Please enter your business name."], [{ company: "Murugan Textiles", email: "ravi@" }, "Enter a valid email address, or leave it blank."]]) {
+    for (const [k, v] of Object.entries(vals)) setVal(g(k), v); await submit();
+    ok(`Validation ${JSON.stringify(vals)} -> "${msg}"`, shown().includes(msg) && sent.length === 0);
+  }
+  const cc = form.querySelector("select"); setVal(cc, "+971"); setVal(g("phone"), "501234567"); setVal(g("email"), ""); await submit();
+  ok("Non-India number (+971, 9 digits) accepted", !shown().some((e) => /number/.test(e)));
+  setVal(cc, "+91"); setVal(g("phone"), "98765 43210"); setVal(g("email"), "ravi@murugantex.in"); await submit();
+  ok("Consent tick is required", shown().includes("Please tick this box so we can call you.") && sent.length === 0);
+  ok("Message limited to 520 characters", g("message").maxLength === 520);
+  g("agree").click(); setVal(g("message"), "QA test, please ignore"); await submit(); await wait(400);
+  const p = sent[0]?.body || {};
+  ok("Valid form sends exactly one enquiry", sent.length === 1);
+  ok("Enquiry data correct (name, +91 phone, business, email, consent, form, source)", p.name === "Ravi Kumar" && p.phone === "+91 9876543210" && p.company === "Murugan Textiles" && p.email === "ravi@murugantex.in" && p.consent === true && p.form === "Book a call section" && p.source === "thebizone.com");
+  ok("Sent to the Google Apps Script address", /script\.google\.com\/macros/.test(sent[0]?.url || ""));
+  ok("Thank-you message after sending", !!D.querySelector("#contact .form-done"), (D.querySelector("#contact .form-done") || {}).textContent);
+  mode = "fail"; sent = [];
+  [...D.querySelectorAll("#pricing button")].find((b) => b.textContent.includes("Yearly")).click(); await wait(400);
+  const mf = modal().querySelector("form"); const mg = (id) => mf.querySelector("#modal-" + id);
+  setVal(mg("name"), "Arun"); setVal(mg("phone"), "9123456789"); setVal(mg("company"), "Arun Distributors"); mg("agree").click();
+  mf.querySelector("button[type=submit]").click(); await wait(800);
+  ok("Pop-up form sends with 'Popup: Yearly plan' and the Yearly message", sent.length === 1 && sent[0].body.form === "Popup: Yearly plan" && sent[0].body.message.includes("Yearly plan"));
+  ok("When sending fails, an error with call/WhatsApp help is shown", !!modal().querySelector(".form-failed"));
+  await closeModal();
+
+  // 8. FAQ
+  const det = [...D.querySelectorAll("#faq details")];
+  ok("FAQ: 8 questions, first open", det.length === 8 && det[0].open);
+  det[2].querySelector("summary").click(); await wait(100); ok("FAQ: question opens on click", det[2].open);
+  ok("FAQ: pricing answer has current prices", D.querySelector("#faq").textContent.includes("₹14,160") && D.querySelector("#faq").textContent.includes("₹4,250"));
+
+  // 9. Auto pop-up
+  await load("", 1300, false); await scrollTo(0.6);
+  ok("Auto pop-up opens after scrolling past half the page", modal()?.querySelector("h2,h3")?.textContent === "Book a free call");
+  await closeModal(); await scrollTo(0.8); ok("Auto pop-up does not reopen after closing", !modal());
+  await load("", 1300, true); await scrollTo(0.7); ok("Auto pop-up does not return on reload in the same visit", !modal());
+
+  // 10. Legal pages
+  for (const [hash, t] of [["#terms", "Terms & Conditions"], ["#privacy-policy", "Privacy Policy"]]) {
+    await load(hash);
+    ok(`${t}: 19 full sections`, D.querySelector(".legal h1")?.textContent === t && D.querySelectorAll(".legal li").length === 19);
+    ok(`${t}: no placeholder text, dated 18 December 2026`, !D.body.textContent.includes("to be provided") && D.body.textContent.includes("18 December 2026"));
+    ok(`${t}: browser tab title`, D.title === t + " | BizOne", D.title);
+    D.querySelector(".legal__back").click(); await wait(500);
+    ok(`${t}: Back to BizOne returns home`, !D.querySelector(".legal") && !!D.getElementById("pricing"));
+  }
+  await load("");
+  const fl = [...D.querySelectorAll("footer a")].map((a) => a.getAttribute("href"));
+  ok("Footer links to Terms and Privacy Policy", fl.includes("#terms") && fl.includes("#privacy-policy"));
+  const cl = [...D.querySelectorAll("#contact .consent a")].map((a) => a.getAttribute("href"));
+  ok("Form consent links to Terms and Privacy Policy", cl.includes("#terms") && cl.includes("#privacy-policy"));
+
+  // 11. Screen sizes
+  for (const w of [360, 390, 768, 1024, 1440]) {
+    for (const h of ["", "#terms", "#privacy-policy"]) {
+      await load(h, w);
+      ok(`No sideways scrolling: ${w}px ${h || "home"}`, D.documentElement.scrollWidth <= D.documentElement.clientWidth + 1, D.documentElement.scrollWidth + " vs " + D.documentElement.clientWidth);
+    }
+    if (w <= 390) {
+      await load("", w);
+      D.querySelector(".menu-btn").click(); await wait(300);
+      ok(`Phone menu at ${w}px opens and shows Pricing`, !!D.querySelector(".site-nav.is-open") && [...D.querySelectorAll(".site-nav a")].some((a) => a.textContent === "Pricing" && a.offsetParent !== null));
+      const lefts = [...D.querySelectorAll("#pricing .plan")].map((p) => Math.round(p.getBoundingClientRect().left));
+      ok(`Plan cards in one column at ${w}px`, new Set(lefts).size === 1);
+    }
+  }
+
+  R.unshift(`TOTAL: ${pass} passed, ${fail} failed`);
+  document.getElementById("out").textContent = R.join("\n"); document.title = "DONE";
+})().catch((e) => { document.getElementById("out").textContent = `CRASH ${e.stack}\nTOTAL so far: ${pass} passed, ${fail} failed\n` + R.join("\n"); });
+</script>

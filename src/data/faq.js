@@ -5,6 +5,6 @@ export const FAQS = [
   { q: "Will my staff be trained?", a: "Yes. Our team gives hands-on training to your accounts, billing, store and HR staff until they're confident, and support continues after you go live." },
   { q: "What are WhatsApp alerts and reports?", a: "BizOne sends useful updates straight to your WhatsApp: a daily sales and collection summary, payments received, low-stock alerts, staff attendance, due-date reminders and monthly PDF reports. It can also send payment reminders to your customers." },
   { q: "What does BizOne AI do?", a: "BizOne AI answers questions about your business in plain words, suggests which customers to follow up, forecasts cash flow, helps plan stock for festival seasons, reads scanned bills and flags unusual activity." },
-  { q: "How is BizOne priced?", a: "BizOne is subscription based, with flexible plans for growing businesses. Book a free call and our team will suggest the right plan for your business." },
+  { q: "How is BizOne priced?", a: "BizOne is priced per user, including GST: Monthly ₹1,770 a month, Half-yearly ₹9,200 every 6 months, Yearly ₹14,160 a year, or Lifetime ₹42,480 one-time for 3 years, then ₹4,250 a year AMC. Data migration, setup and training are free with every plan." },
   { q: "Can BizOne be customised for my business?", a: "Yes. Tell us how your business works on the call. Our team will plan the setup and any customisation you need." },
 ];
