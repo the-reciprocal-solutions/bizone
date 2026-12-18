@@ -32,7 +32,7 @@ const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
   const title = doc.title, desc = meta('meta[name=description]');
   ok("SEO: title 30–60 characters", title.length >= 30 && title.length <= 60, title.length + ": " + title);
   ok("SEO: description 120–160 characters", desc.length >= 120 && desc.length <= 160, desc.length + "");
-  ok("SEO: canonical https://thebizone.com/", doc.querySelector("link[rel=canonical]")?.href === "https://thebizone.com/");
+  ok("SEO: canonical https://www.thebizone.com/", doc.querySelector("link[rel=canonical]")?.href === "https://www.thebizone.com/");
   ok("SEO: robots meta allows indexing", meta("meta[name=robots]").startsWith("index, follow"));
   ok("SEO: lang en-IN", doc.documentElement.lang === "en-IN");
   for (const p of ["og:title", "og:description", "og:url", "og:image", "og:site_name", "og:locale"]) ok("SEO: " + p, !!meta(`meta[property="${p}"]`), meta(`meta[property="${p}"]`).slice(0, 60));
@@ -44,7 +44,7 @@ const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
   const offers = ld["@graph"].find((n) => n["@type"] === "SoftwareApplication").offers.map((o) => o.price).join(",");
   ok("SEO: structured-data prices match the page", offers === "1770,9200,14160,42480", offers);
   ok("SEO: structured-data company is Reciprocal Ventures Private Ltd.", ld["@graph"][0].name === "Reciprocal Ventures Private Ltd.");
-  for (const [path, check] of [["/robots.txt", (t) => t.includes("Sitemap: https://thebizone.com/sitemap.xml")], ["/sitemap.xml", (t) => t.includes("<loc>https://thebizone.com/</loc>")]]) {
+  for (const [path, check] of [["/robots.txt", (t) => t.includes("Sitemap: https://www.thebizone.com/sitemap.xml")], ["/sitemap.xml", (t) => t.includes("<loc>https://www.thebizone.com/</loc>")]]) {
     const r = await fetch(path); const t = await r.text(); ok("SEO: " + path + " is served and correct", r.ok && check(t));
   }
   for (const [path, w, h] of [["/og-image.png", 1200, 630], ["/apple-touch-icon.png", 180, 180], ["/favicon.svg", 0, 0]]) {
