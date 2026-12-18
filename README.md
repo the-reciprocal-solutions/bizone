@@ -21,7 +21,7 @@ More screenshots are in [`docs/screenshots/`](docs/screenshots).
 | Folder / file | What it is |
 |---|---|
 | `src/` | The website source code (React) |
-| `public/` | Files copied as-is into the website: favicon, share image (`og-image.png`), phone icon, `robots.txt`, `sitemap.xml` |
+| `public/` | Files copied as-is into the website: favicon, share image (`og-image.png`), phone icon, `robots.txt`, `sitemap.xml`, and `googleed5dfadb8b3a3af3.html` (Google Search Console ownership check — **do not delete**) |
 | `index.html` | Page title, Google search / WhatsApp link-preview text, fonts |
 | `vite.plugins.js` | Build helpers: puts Google structured data and the current prices into `index.html`; serves the site check during preview |
 | `tests/` | `site-check.html`: an automated browser check of the whole site |
